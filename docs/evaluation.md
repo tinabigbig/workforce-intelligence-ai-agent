@@ -36,3 +36,18 @@ User-executed Google Cloud Shell terminal output confirms the repository's query
 
 ## Live Gemini + BigQuery smoke test — first attempt (2026-12-05)
 User-executed Cloud Shell log shows that two questions passed the semantic-plan and DuckDB/BigQuery result checks: vendor spend by department and active workers in June 2025. The third question (budget variance by vendor) produced the correct metric and grouping but returned null filters rather than an empty object. Plan equality failed before the third warehouse comparison; the unauthorized-region case was not reached. This commit normalizes validated empty filters, explicitly requests an empty object in the prompt and adds regression tests that preserve invalid-filter rejection. Live retest and CI verification remain pending. No API credentials or personal terminal logs are committed.
+
+## Live Gemini + BigQuery retest — verified (2026-12-05)
+The user supplied terminal output after pulling commit b8c32e2 and executing python -m scripts.cloud_smoke with gemini-3.1-flash-lite. All four cases passed:
+
+| Case | Outcome |
+|---|---|
+| Show vendor spend by department | Expected semantic plan and DuckDB/BigQuery rows matched |
+| How many workers were active in 2025-06? | Expected semantic plan and DuckDB/BigQuery rows matched |
+| Budget variance by vendor | Expected semantic plan and DuckDB/BigQuery rows matched |
+| Explicit unauthorized region request | QueryRejected raised before query execution |
+
+This is a successful live smoke test on three supported queries and one rejection case, not an estimate of general LLM accuracy or proof of production access control. The first attempt's failure and subsequent regression fix are preserved above for reproducibility.
+
+## CI run 5 — verified (2026-12-05)
+[Run evidence](https://github.com/tinabigbig/workforce-intelligence-ai-agent/actions/runs/47578058472), commit b8c32e2: 108 Python tests passed in 6.35 seconds; 13 dbt data tests, one view and two tables completed with zero errors. Evaluation artifact published. The browser screenshot workflow is separate; screenshots are not claimed until generated successfully.
