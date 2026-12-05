@@ -1,0 +1,5 @@
+duckdb>=1.1,<2
+streamlit>=1.40,<2
+pandas>=2.2,<3
+altair>=5.4,<6
+pytest>=8,<9
