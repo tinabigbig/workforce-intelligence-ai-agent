@@ -73,3 +73,17 @@ def test_seed_and_grain():
     assert data==rows()
     assert len({(r[0],r[1]) for r in data})==len(data)
     assert all(r[5]>0 and r[6]>0 and r[7]>0 for r in data)
+
+@pytest.mark.parametrize("filters",[None,{}])
+def test_empty_gemini_filters_normalized(db,filters):
+    raw=json.dumps({"metric":"budget_variance","group_by":"vendor","filters":filters})
+    plan=decode_plan(raw,"americas")
+    expected=Plan("budget_variance","vendor",{})
+    assert plan==expected
+    assert compile_query(plan,"americas")==compile_query(expected,"americas")
+    assert execute_plan(db,plan,"americas")["rows"]==execute_plan(db,expected,"americas")["rows"]
+
+@pytest.mark.parametrize("filters",[[],False,"",0,{"region":"EMEA"}])
+def test_normalization_does_not_bypass_validation(filters):
+    with pytest.raises(QueryRejected):
+        decode_plan(json.dumps({"metric":"budget_variance","group_by":"vendor","filters":filters}),"americas")
