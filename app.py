@@ -49,3 +49,23 @@ if st.button("Run query"):
         st.error("Query could not be completed. Check local dependencies or cloud configuration.")
 with st.expander("Metric catalog"):
     st.dataframe(pd.DataFrame([{"metric":k,"definition":v.definition,"unit":v.unit} for k,v in METRICS.items()]))
+
+st.divider()
+st.header("Workforce planning")
+from workforce.planning import monthly_history, backtest, cost_scenario
+history=monthly_history(db,role)
+history_frame=pd.DataFrame(history)
+st.line_chart(history_frame.set_index("month")["spend"])
+st.caption("Monthly spend, CAD, in the selected simulated region scope.")
+measure=st.selectbox("Forecast metric",["headcount","spend"])
+if len(history)>6:
+    report=backtest([r[measure] for r in history])
+    st.dataframe(pd.DataFrame([{"method":k,"MAE":v["mae"],"RMSE":v["rmse"],"WAPE":v["wape"],"Next period":v["next_forecast"]} for k,v in report.items()]))
+    st.caption("Expanding-window, one-step backtest. Synthetic history only; next-period extrapolation is illustrative.")
+st.subheader("Cost sensitivity")
+hours=st.slider("Hours reduction (%)",0,30,5)
+rate=st.slider("Hourly rate reduction (%)",0,30,3)
+transition=st.number_input("Transition cost (CAD)",min_value=0.0,value=10000.0)
+scenario=cost_scenario(sum(r["spend"] for r in history),hours/100,rate/100,transition)
+st.metric("Illustrative net savings (CAD)",f'{scenario["net_savings"]:,.0f}')
+st.caption(scenario["assumption"])

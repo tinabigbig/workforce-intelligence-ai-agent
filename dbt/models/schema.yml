@@ -1,0 +1,25 @@
+version: 2
+models:
+  - name: stg_workforce
+    description: Preserves worker-month grain without silently dropping invalid records.
+    columns:
+      - name: worker_id
+        data_tests: [not_null]
+      - name: month
+        data_tests: [not_null]
+      - name: region
+        data_tests: [not_null]
+      - name: actual_spend
+        data_tests: [not_null]
+  - name: fct_workforce_monthly
+    description: Additive measures at month-region-department-vendor grain. Active workers must not be summed across months.
+    columns:
+      - name: month
+        data_tests: [not_null]
+      - name: worker_months
+        data_tests: [not_null]
+  - name: mart_monthly_workforce
+    description: Company-wide synthetic monthly headcount and spend.
+    columns:
+      - name: month
+        data_tests: [not_null, unique]

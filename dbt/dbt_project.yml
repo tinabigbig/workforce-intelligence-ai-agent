@@ -1,0 +1,12 @@
+name: workforce
+version: '1.0'
+config-version: 2
+profile: workforce
+model-paths: ["models"]
+test-paths: ["tests"]
+models:
+  workforce:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

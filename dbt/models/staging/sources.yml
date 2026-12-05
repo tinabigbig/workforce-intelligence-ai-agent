@@ -1,0 +1,12 @@
+version: 2
+sources:
+  - name: raw
+    schema: main
+    tables:
+      - name: workforce
+        description: Synthetic active worker-month snapshots.
+        columns:
+          - name: worker_id
+            data_tests: [not_null]
+          - name: month
+            data_tests: [not_null]

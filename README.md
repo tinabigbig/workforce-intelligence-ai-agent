@@ -47,4 +47,8 @@ The suite includes 60 aggregate golden comparisons (15 metrics × 4 roles) again
 
 ## Next steps
 
-Add dbt staging/marts and warehouse integration tests, authenticated server-side access, multi-metric/time-series intents, cost forecasting with temporal backtests, and a held-out human-authored Gemini evaluation set. The present scope is a runnable local MVP rather than an enterprise deployment.
+The extended implementation includes dbt staging/marts, temporal backtests and scenario analysis. Remaining work includes live cloud validation, authenticated server-side access and held-out open-ended Gemini evaluation. The present scope is a runnable local MVP rather than an enterprise deployment.
+
+## Extended planning and dbt
+
+Install requirements-dev.txt, run python -m workforce.data, then set WORKFORCE_DB to the absolute path of workforce.duckdb. Run dbt build --project-dir dbt --profiles-dir dbt. The staging and marts validate worker-month uniqueness, field validity and spend reconciliation. The interactive app includes scoped monthly trends, three forecasting baselines and cost sensitivity. Run python -m scripts.evaluate for measured backtests. See [evaluation protocol](docs/evaluation.md) and [cloud setup](docs/cloud_setup.md). The query engine still reads the source worker-month table; dbt marts are separate analytical outputs rather than the active query backend.

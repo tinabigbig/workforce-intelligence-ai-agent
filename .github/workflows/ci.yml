@@ -5,12 +5,19 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      WORKFORCE_DB: ${{ github.workspace }}/workforce.duckdb
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements-dev.txt
       - run: python -m pytest -v
       - run: python -m workforce.data
-      - run: python -c "from workforce.engine import ask; print(ask('workforce.duckdb','vendor spend by department','americas'))"
+      - run: dbt build --project-dir dbt --profiles-dir dbt
+      - run: python -m scripts.evaluate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evaluation
+          path: evaluation_results.json
